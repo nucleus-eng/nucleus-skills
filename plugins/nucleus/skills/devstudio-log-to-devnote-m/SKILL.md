@@ -683,8 +683,8 @@ in the visible body.
 ## Step 8 — write the draft
 
 Write `main.md`, `curvenote.yml`, the figure-provenance manifest and the
-directory structure into a working copy of `nucleus-eng/devstudio-board`, in
-its `devnotes/` directory.
+directory structure into a working copy of
+`nucleus-eng/nucleus-devnote-archive-1`, in its `devnotes/` directory.
 
 Do not open a branch and do not open a pull request here. The pull request
 opens after `devstudio-assemble-devnote-assets` has filled the tree, so that

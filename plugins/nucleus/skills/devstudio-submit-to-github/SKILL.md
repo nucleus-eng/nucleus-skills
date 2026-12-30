@@ -1,6 +1,6 @@
 ---
 name: devstudio-submit-to-github
-description: Open a branch against nucleus-eng/devstudio-board and create a draft PR containing a new DevNote directory produced by devstudio-log-to-devnote-m. Invoked by devstudio-assemble-devnote-assets, once every asset named in main.md is in the tree. A TA reviews and merges — the GitHub Action fires on merge to main, submitting to the Curvenote venue and publishing to devnotes.nucleus.engineering. Destination follows provenance: this skill serves the DevStudio-Event pipeline, so it targets devstudio-board. A general-purpose skill still targets nucleus-devnote-archive-1, which stays the primary archive. This is a staging-namespace (devstudio-) skill — see "Provenance" below before treating it as canonical.
+description: Open a branch against nucleus-eng/nucleus-devnote-archive-1 and create a draft PR containing a new DevNote directory produced by devstudio-log-to-devnote-m. Invoked by devstudio-assemble-devnote-assets, once every asset named in main.md is in the tree. A TA reviews and merges — the GitHub Action fires on merge to main, submitting to the Curvenote venue and publishing to devnotes.nucleus.engineering. DevStudio DevNotes go to the same archive as every other DevNote. This is a staging-namespace (devstudio-) skill — see "Provenance" below before treating it as canonical.
 ---
 
 # devstudio-submit-to-github
@@ -8,7 +8,7 @@ description: Open a branch against nucleus-eng/devstudio-board and create a draf
 ## Provenance
 
 Staging skill in the `devstudio` namespace. Bridges `devstudio-log-to-devnote-m`'s
-MyST output to the `nucleus-eng/devstudio-board` repo. Relies on GitHub
+MyST output to the `nucleus-eng/nucleus-devnote-archive-1` repo. Relies on GitHub
 credentials already configured for the running Claude Code session — confirmed available
 for 2 of 4 DevStudio TAs. Supersede once a canonical version exists outside this
 namespace.
@@ -18,14 +18,16 @@ namespace.
 Before running, confirm:
 ```bash
 gh auth status
-git -C ~/src/nucleus-eng/devstudio-board log --oneline -1
+git -C ~/src/nucleus-eng/nucleus-devnote-archive-1 log --oneline -1
 ```
 
 If the repo isn't cloned locally:
 ```bash
-git clone https://github.com/nucleus-eng/devstudio-board.git \
-  ~/src/nucleus-eng/devstudio-board
+git clone --depth 1 https://github.com/nucleus-eng/nucleus-devnote-archive-1.git \
+  ~/src/nucleus-eng/nucleus-devnote-archive-1
 ```
+
+The archive is large, so clone it with `--depth 1` and allow time.
 
 If `gh auth` fails, stop and ask the TA to authenticate before proceeding —
 don't attempt to work around missing credentials.
@@ -34,7 +36,7 @@ don't attempt to work around missing credentials.
 
 Always start from a fresh main to avoid branch conflicts:
 ```bash
-cd ~/src/nucleus-eng/devstudio-board
+cd ~/src/nucleus-eng/nucleus-devnote-archive-1
 git checkout main
 git pull origin main
 ```
@@ -59,12 +61,12 @@ into `devnotes/<devnote-slug>/`:
 
 ```bash
 cp -r /path/to/produced-devnote/ \
-  ~/src/nucleus-eng/devstudio-board/devnotes/<devnote-slug>/
+  ~/src/nucleus-eng/nucleus-devnote-archive-1/devnotes/<devnote-slug>/
 ```
 
 Verify the expected structure is present before committing:
 ```bash
-ls ~/src/nucleus-eng/devstudio-board/devnotes/<devnote-slug>/
+ls ~/src/nucleus-eng/nucleus-devnote-archive-1/devnotes/<devnote-slug>/
 # Expected: main.md, curvenote.yml, base.yml, environment.yml,
 #           experiments/, figures/, dna/ (if applicable)
 ```
@@ -75,7 +77,7 @@ minimum required for the GitHub Action to run successfully.
 ## Step 4 — commit
 
 ```bash
-cd ~/src/nucleus-eng/devstudio-board
+cd ~/src/nucleus-eng/nucleus-devnote-archive-1
 git add devnotes/<devnote-slug>/
 git commit -m "Add DevNote: <title> (<devnote-slug>)
 
@@ -92,7 +94,7 @@ at a glance whether this is clean or needs attention before merging.
 ```bash
 git push origin devstudio/<devnote-slug>
 gh pr create \
-  --repo nucleus-eng/devstudio-board \
+  --repo nucleus-eng/nucleus-devnote-archive-1 \
   --base main \
   --head devstudio/<devnote-slug> \
   --title "DevNote: <title>" \
@@ -129,7 +131,7 @@ The TA decides when it's ready to merge.
 
 If the Curvenote CLI is available in the session:
 ```bash
-cd ~/src/nucleus-eng/devstudio-board/devnotes/<devnote-slug>
+cd ~/src/nucleus-eng/nucleus-devnote-archive-1/devnotes/<devnote-slug>
 curvenote check bnext-devnotes
 ```
 

@@ -29,7 +29,7 @@ Log folders (Google Drive, sf-node)
         ▼
 ┌───────────────────────────────────┐
 │  devstudio-submit-to-github       │  opens: branch + draft PR against
-│                                   │  devstudio-board
+│                                   │  nucleus-devnote-archive-1
 └───────────────────────────────────┘
         │  draft.yml posts a Curvenote preview link to the PR
         ▼
@@ -56,12 +56,11 @@ a Google Doc that held the whole draft. Now `main.md` is written first and
 the Doc carries only the gaps still open. Each review cycle closes some of
 them. A DevNote is ready when none are left.
 
-**Destination follows provenance.** Content originating in the
-DevStudio-Event Google Drive lands in `nucleus-eng/devstudio-board`.
-Everything else lands in `nucleus-eng/nucleus-devnote-archive-1`, which stays
-the primary archive. Every `devstudio`-namespaced skill takes the first
-branch. A general-purpose skill such as `nucleus:migrate-devnote` takes the
-second, and must not be swept into a repo-wide rename.
+**One destination.** Every DevNote lands in
+`nucleus-eng/nucleus-devnote-archive-1`, including content that originates in
+the DevStudio-Event Google Drive. Until 2026-12-24 DevStudio content went to
+`nucleus-eng/devstudio-board`. Its DevNotes have moved to the archive, and
+that repository is no longer in use.
 
 ## Leaf skills (no downstream invocations)
 
@@ -70,7 +69,7 @@ These skills are invoked by others but do not themselves invoke pipeline skills:
 - `devstudio-read-from-google-drive` — resolves Drive references, reads content or raw bytes
 - `devstudio-write-to-google-drive` — creates native Docs or raw files in Drive
 - `devstudio-author-myst-content` — MyST authoring conventions for DevNote(M) and Docs(M)
-- `devstudio-submit-to-github` — branch + draft PR against `devstudio-board`
+- `devstudio-submit-to-github` — branch + draft PR against `nucleus-devnote-archive-1`
 - `devstudio-devnote-g-to-devnote-m` — folds a reviewer's answers back into `main.md`
 - `devstudio-devnote-to-docs-g` — transforms DevNote(M) into a Docs(G) draft
 
@@ -99,7 +98,7 @@ devstudio-devnote-g-to-devnote-m
 - Folders are confirmed non-stubs (complete-vs-stub check, see that skill)
 - Each selected folder contains a Log Google Doc (identified by role, not filename)
 
-**Produces**, in a working copy of `nucleus-eng/devstudio-board` under `devnotes/`:
+**Produces**, in a working copy of `nucleus-eng/nucleus-devnote-archive-1` under `devnotes/`:
 ```
 <devnote-slug>/
 ├── main.md              — MyST body, every gap a live admonition
@@ -150,10 +149,10 @@ assembly.
 - The asset tree is full — the pull request opens after assets land, so that
   the first preview a reviewer reads renders its figures
 - `gh auth status` passes
-- `nucleus-eng/devstudio-board` cloned locally
+- `nucleus-eng/nucleus-devnote-archive-1` cloned locally
 
 **Produces**:
-- Branch `devstudio/<devnote-slug>` in `nucleus-eng/devstudio-board`
+- Branch `devstudio/<devnote-slug>` in `nucleus-eng/nucleus-devnote-archive-1`
 - Draft PR with TA checklist
 - A Curvenote preview link, posted by `draft.yml`. That workflow's
   `on: pull_request` block names no `types:`, so a draft pull request fires

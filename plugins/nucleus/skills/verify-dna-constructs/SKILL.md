@@ -1,11 +1,13 @@
 ---
 name: verify-dna-constructs
-description: Verify that a DNA construct named in nucleus-docs matches a real sequence file in nucleus-eng/DNA. Use before naming a construct in a protocol step, before adding or editing a Designs table row, and when running or interpreting `scripts/check-dna-refs.py`. Covers the cross-repo rules, the GitHub API fallback, and the identity-versus-equivalence distinction.
+description: Verify that a DNA construct named in a Nucleus docs page or DevNote matches a real sequence file in nucleus-eng/DNA. Use before naming a construct in a protocol step, before adding or editing a Designs, Constructs or composition table row, when someone asks whether a construct checks out, and when running or interpreting `scripts/check-dna-refs.py`. Covers the cross-repo rules, the GitHub API fallback, and the identity-versus-equivalence distinction.
+invokes:
+  - devstudio-read-from-google-drive   # when the construct is not in the DNA repo and the source is a Drive folder
 ---
 
 # Verify DNA constructs
 
-Sequence files for every plasmid and construct referenced in nucleus-docs live in a separate repository: **[nucleus-eng/DNA](https://github.com/nucleus-eng/DNA)** (local path: `~/src/bnext/nucleus-eng/DNA`, or `~/src/nucleus-eng/DNA` on older checkouts). This skill covers how to check a construct claim against that repo.
+Sequence files for every plasmid and construct referenced in nucleus-docs and in DevNotes live in a separate repository: **[nucleus-eng/DNA](https://github.com/nucleus-eng/DNA)** (local path: `~/src/bnext/nucleus-eng/DNA`, or `~/src/nucleus-eng/DNA` on older checkouts). This skill covers how to check a construct claim against that repo.
 
 ## Repository layout
 
@@ -38,16 +40,23 @@ The DNA repo evolves independently — always verify its current state before wr
    ```bash
    ls "${NUCLEUS_DNA_REPO:-$HOME/src/bnext/nucleus-eng/DNA}"/promoters/pOpen-PURET7-3.gb
    ```
-   If the file is missing, flag it to the developer — do not invent construct names or create placeholder references.
+   If the file is missing, flag it to the developer — do not invent construct names, substitute a similar one, drop the reference, or create placeholder references. **Say which kind of missing it is.** When you are drafting from an experiment folder, look in that folder only:
+
+   > **INVOKE** `devstudio-read-from-google-drive` — only when the experiment folder is on Google Drive: a folder-scoped search for the construct name
+
+   - **In the experiment folder, not in the DNA repo**: expected for a new construct. Flag it for submission to `nucleus-eng/DNA`.
+   - **In neither**: more urgent. It is probably a typo or a missing upload.
 
 3. **If folder structure is uncertain** — if you are unsure which subdirectory a part type lives in, read the DNA repo's `README.md`. The README is maintained as the canonical description of the repo structure.
 
-4. **If the DNA repo is not on this machine** — use the GitHub API as a fallback to browse the repo or inspect construct files without cloning:
+4. **If the DNA repo is not on this machine** — fetch a known file directly, and use the GitHub API to browse. Raw fetches are not subject to the API's limit of 60 unauthenticated requests an hour:
    ```bash
+   # Read the LOCUS line of a known file
+   curl -s "https://raw.githubusercontent.com/nucleus-eng/DNA/main/detectors/pOpen-lacI.gb" | grep "^LOCUS"
    # Browse a directory (e.g. detectors/)
    gh api "repos/nucleus-eng/DNA/contents/detectors" --jq '.[].name'
    # Decode a GenBank file and read the LOCUS line for construct length
-   gh api "repos/nucleus-eng/DNA/contents/detectors/pOpen-LacI-IPTG.gb" --jq '.content' | base64 -d | grep "^LOCUS"
+   gh api "repos/nucleus-eng/DNA/contents/detectors/pOpen-lacI.gb" --jq '.content' | base64 -d | grep "^LOCUS"
    ```
 
 ## Key rules when working across both repos
@@ -59,7 +68,7 @@ The DNA repo evolves independently — always verify its current state before wr
 
 ## Identity is a claim, not a guess
 
-**Construct↔file identity is a claim, not a guess.** Never place a construct in a Designs table because its name resembles a filename in `nucleus-eng/DNA`. A Designs-table row asserts *this is that sequence* — it requires evidence, minimally that the row's `Length (bp)` equals the target file's GenBank `LOCUS` length (`python3 scripts/check-dna-refs.py` checks this). If the source content's construct differs from the Nucleus construct in any way — tag, backbone, promoter, codon usage, species variant — that is **equivalence, not identity**, and belongs in the block below, never as a Designs-table row. This is the specific failure mode ("greedy linking") that motivated nucleus-docs issue #120: a name-similarity match getting asserted as sequence identity.
+**Construct↔file identity is a claim, not a guess.** Never place a construct in a Designs table because its name resembles a filename in `nucleus-eng/DNA`. A Designs-table row asserts *this is that sequence* — it requires evidence, minimally that the row's `Length (bp)` equals the target file's GenBank `LOCUS` length (`python3 scripts/check-dna-refs.py` checks this in nucleus-docs; in a DevNote, compare the two by hand). If the lengths differ, do not correct the number yourself: show both values and let a person decide, because either the page or the DNA repo may be wrong. If the source content's construct differs from the Nucleus construct in any way — tag, backbone, promoter, codon usage, species variant — that is **equivalence, not identity**, and belongs in the block below, never as a Designs-table row. This is the specific failure mode ("greedy linking") that motivated nucleus-docs issue #120: a name-similarity match getting asserted as sequence identity.
 
 ```
 :::{attention} Nucleus equivalent — not the cited sequence

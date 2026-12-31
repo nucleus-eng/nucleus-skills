@@ -98,7 +98,7 @@ carries. Generate a replacement only if it is.
 
 This skill does not open a branch and does not open a pull request. Both
 already exist by the time it runs. `devstudio-assemble-devnote-assets` hands
-off to `devstudio-submit-to-github` once the asset tree is full, and that is
+off to `submit-devnote` once the asset tree is full, and that is
 where the draft pull request comes from.
 
 Each run of this skill is one review cycle. It commits its changes to the

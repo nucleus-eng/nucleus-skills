@@ -1,6 +1,6 @@
 ---
 name: author-myst-content
-description: Author or review a MyST page in any Nucleus repo — docs or DevNotes — fence and tab-set nesting depth, figure placement, composition-table depth, page-status frontmatter and banners, and the empty-dropdown policy. Use when writing a new process page, module spec, or implementation page, when editing an existing one, or when a page renders wrong and the cause looks like fence depth.
+description: Author or review a MyST page in any Nucleus repo — docs or DevNotes — fence and tab-set nesting depth, figure placement, composition-table depth, DNA sequence wrapping, `{seqviz}`, page-status frontmatter and banners, and the empty-dropdown policy. Use when writing a new process page, module spec, or implementation page, when editing an existing one, or when a page renders wrong and the cause looks like fence depth.
 ---
 
 # Author MyST content
@@ -22,7 +22,11 @@ Protocol steps use `- [ ]` checkboxes and `:::{hint}` dropdowns for extended not
 
 **Internal links in inline HTML must use `.md` extensions, not `.html`.** MyST resolves internal links via the source `.md` paths. Using `.html` in an `<a href="...">` tag produces a 404 on the deployed site. This applies to all inline HTML links (e.g. version badges, quick-link pills) — always write `href="./path/to/page.md"`, never `href="./path/to/page.html"`.
 
-**Tab-set fence depth.** Tab-sets require a consistent three-level nesting: the outer `{tab-set}` uses `:::::` (5 colons), each `{tab-item}` inside uses `::::` (4 colons), and figures or admonitions inside a tab-item use `:::` (3 colons). Mismatched colon counts are a common source of rendering failures.
+**Tab-set fence depth.** Tab-sets require a consistent three-level nesting: the outer `{tab-set}` uses `:::::` (5 colons), each `{tab-item}` inside uses `::::` (4 colons), and figures or admonitions inside a tab-item use `:::` (3 colons). Mismatched colon counts are a common source of rendering failures. The counts are relative, not absolute: when another directive wraps the set, count from the outermost fence and drop one colon per level. A real DevNote (`10-nucleus_cytosol_v05/main.md`) nests tab-set, tab-item, figure and `{seqviz}` at 6/5/4/3.
+
+**Define a tab-set before the prose that cites it.** When a `{numref}` comes before the tab-set that defines its label, MyST can give two tables the same number.
+
+**Use `:sync:` keys on parallel tab-items** (Time Series and End Point pairs, for example), so that every tab-set on the page switches together.
 
 **Secondary figures.** Within a section that has a primary figure (e.g. a performance plot), de-emphasize supplementary or supporting figures by wrapping them in a `::::{hint} <descriptive title>` block with `:class: dropdown`. The dropdown title should describe the finding, not just label the figure (e.g. `::::{hint} The Emitter Cell causes E. coli to express GFP in response to IV-HSL`). This keeps the primary figure prominent while keeping supporting context one click away. When there are multiple parallel secondary figures (e.g. the same experiment across several conditions), use a hybrid: a single dropdown wrapping a tab-set, so readers open one drawer and switch between conditions with tabs. The outer hint uses 7 colons, the `{tab-set}` inside uses 6, each `{tab-item}` uses 5, and figures inside use 3 — consistent with the tab-set nesting rules above.
 
@@ -53,9 +57,37 @@ Same-page links follow the same rule. `[Overview](#overview)` is broken; `[Overv
 
 **Secondary or supporting figures go in a `::::{hint}` dropdown whose title states the finding**, not the figure's label. See *Secondary figures* under Syntax rules for the nesting.
 
+**Leave the figure number out of the caption.** MyST writes the "Figure N:" prefix itself, so a caption that starts with "Figure 2:" is numbered twice. In prose, cite figures and tables with `{ref}` or `{numref}`, never a typed number.
+
+**Check the whole asset chain before you trust a notebook figure.** A `#label` figure needs its notebook, the labelled output cell, the platemap and the raw data in the project. When one is missing, the figure renders blank and the page still builds.
+
 ## Composition tables
 
+**DevNotes and docs pages use different schemas.** The rest of this section is for module specs in nucleus-docs, whose columns are set by `templates/module-template/spec-*.md` in that repo. For a DevNote, see [DevNote pages](#devnote-pages).
+
+**Convert mass to molar with the functionally active stoichiometry**, not the oligomeric state a reference database defaults to. When sources disagree, prefer solution-phase or functional evidence for the specific organism over crystal-packing annotations, and flag the disagreement.
+
 **Composition table depth for composed modules.** Some module specs are themselves a composition of other modules — e.g. a chassis made of a cytosol and a membrane, a sensing cell made of a chassis and a detector, a cascade made of a sensing cell, an effector, and a reporter. For these pages, the default is to flatten the Composition/Reference table **one level deep**: list each direct constituent module as a single line item with its working concentration or fraction in the combined recipe (e.g. `Base Cytosol: <amount>`, `Chicago Membrane: <amount>`). Do not expand a constituent module further into its own sub-components (e.g. don't break Base Cytosol down into its ~100 individual PURE-system components on the composed page) — that level of detail belongs on the constituent's own spec page. The full composition is a mathematically well-defined, fully collapsible object all the way down to base components, so a page can show that full expansion if it is genuinely useful, but one level of flattening is the expected default for readability. Citation-only rows with no numbers are not sufficient — the direct constituents' working concentrations should always appear.
+
+## DevNote pages
+
+These rules apply to a DevNote's `main.md` only. Section order, the six-column composition table and the data layout are owned by the archive's [style guide](https://github.com/nucleus-eng/nucleus-devnote-archive-1/blob/main/style-guide/sections.md). Notation and units are in [`references/devnote-style-guide.md`](../../references/devnote-style-guide.md).
+
+**Give `main.md` its own `title:`**, the same string as the project title in `curvenote.yml`. MyST takes a page's title from that page's frontmatter, never from the project, and falls back to the first heading. DevNotes shipped without it were titled "Abstract" or "Overview".
+
+**Do not add a `status:` field.** Page status, below, is a nucleus-docs convention.
+
+**Never drop a row or column to fit the six-column table.** When a source table does not map onto it, such as a bill of materials with vendor and catalog columns, keep the source's columns. Write `—` for a missing value, and use plain text in cells, including the totals row.
+
+**Do not write a References section.** MyST builds one from inline DOI links, and a second one repeats every entry. Do write a **Resources** section for what has no DOI: Benchling links, Colab notebooks, software documentation, plasmid repositories.
+
+**Break long DNA or RNA sequences with `<br>`** about every 60 characters, or the table overflows. Break lines only. Never change a base, and do not count or split inline markup such as `**promoter**` or `<u>overlap</u>`.
+
+**`{seqviz}` embeds a sequence viewer**: `:::{seqviz} ./dna/pOpen-deGFP.gb`. The argument is a local path or a GitHub file URL, and `:height:` sets the height (default `600px`). Newer copies of the plugin also take `:viewer:` (`linear`, `circular`, `both` or `both_flip`). The plugins and how to load them are described in [devnote-template](https://github.com/nucleus-eng/devnote-template/blob/main/plugins/README.md).
+
+**A vendor catalog number can look like a badly spaced unit** (`810158C-1mg`) and draw a Vale warning. Put `<!-- vale nucleus.magnitude-unit-spacing = NO -->` before the table and the same comment with `YES` after it. Never edit the catalog number.
+
+**Signs that a DevNote is a stub**: an empty Overview, an analysis that was never run, a notebook named `Untitled.ipynb`, commented-out `toc` entries in `curvenote.yml`, or a leftover `template-blank.md`. Point these out to a person; they do not block. A missing `doi:` is not one of them, because DOIs are assigned after publication.
 
 ## Page status (draft / published)
 

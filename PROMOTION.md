@@ -34,8 +34,8 @@ A staging skill is ready to promote when all of the following are true:
 2. Update `## Provenance` to describe what the canonical form superseded and
    when, rather than marking it as staging
 3. Add a domain row to the README ownership table
-4. If a canonical skill already covers the same domain (e.g. `verify-dna-constructs`
-   and `devstudio-verify-dna-constructs` overlap), decide: merge into one, or
+4. If a canonical skill already covers the same domain (as `verify-dna-constructs`
+   and `devstudio-verify-dna-constructs` did, before they were merged), decide: merge into one, or
    keep two with explicitly different scopes and descriptions. Both are valid;
    silent overlap is not.
 5. After review and merge, strip the source copy from the origin repo (or update
@@ -44,7 +44,7 @@ A staging skill is ready to promote when all of the following are true:
 ## Coexistence of staging and canonical
 
 A staging skill and its canonical counterpart may coexist under different names
-temporarily (e.g. `devstudio-verify-dna-constructs` alongside `verify-dna-constructs`).
+temporarily (as `devstudio-verify-dna-constructs` did alongside `verify-dna-constructs`).
 This is intentional: the staging version is narrowly scoped and may have different
 behavior. The condition for coexistence is that the two skills must have explicitly
 different descriptions and different `invokes:` graphs — if they are functionally

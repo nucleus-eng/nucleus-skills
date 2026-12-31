@@ -1,17 +1,20 @@
 ---
-name: devstudio-submit-to-github
-description: Open a branch against nucleus-eng/nucleus-devnote-archive-1 and create a draft PR containing a new DevNote directory produced by devstudio-log-to-devnote-m. Invoked by devstudio-assemble-devnote-assets, once every asset named in main.md is in the tree. A TA reviews and merges — the GitHub Action fires on merge to main, submitting to the Curvenote venue and publishing to devnotes.nucleus.engineering. DevStudio DevNotes go to the same archive as every other DevNote. This is a staging-namespace (devstudio-) skill — see "Provenance" below before treating it as canonical.
+name: submit-devnote
+description: Open a draft pull request that adds a new DevNote directory to nucleus-devnote-archive-1. Use when a DevNote's main.md, curvenote.yml and assets are ready for review, whichever skill or person wrote them. Produces a branch and a draft PR with a reviewer checklist, never a merge. For a DevNote already published on the Curvenote venue, use migrate-devnote instead.
 ---
 
-# devstudio-submit-to-github
+# Submit a DevNote
+
+Every new DevNote goes to `nucleus-eng/nucleus-devnote-archive-1`, whether it
+came from a DevStudio log, a collaborator's document or a person's own draft.
+In the DevStudio pipeline, `devstudio-assemble-devnote-assets` hands off to
+this skill once every asset is in place.
 
 ## Provenance
 
-Staging skill in the `devstudio` namespace. Bridges `devstudio-log-to-devnote-m`'s
-MyST output to the `nucleus-eng/nucleus-devnote-archive-1` repo. Relies on GitHub
-credentials already configured for the running Claude Code session — confirmed available
-for 2 of 4 DevStudio TAs. Supersede once a canonical version exists outside this
-namespace.
+Replaces `devstudio-submit-to-github`, which targeted
+`nucleus-eng/devstudio-board`. Those DevNotes have moved to the archive.
+Not yet run end to end against the archive.
 
 ## Prerequisites
 
@@ -29,7 +32,7 @@ git clone --depth 1 https://github.com/nucleus-eng/nucleus-devnote-archive-1.git
 
 The archive is large, so clone it with `--depth 1` and allow time.
 
-If `gh auth` fails, stop and ask the TA to authenticate before proceeding —
+If `gh auth` fails, stop and ask the user to authenticate before proceeding —
 don't attempt to work around missing credentials.
 
 ## Step 1 — pull latest main
@@ -43,21 +46,20 @@ git pull origin main
 
 ## Step 2 — create a branch
 
-Branch naming convention: `devstudio/<devnote-slug>` where slug matches the
+Branch naming convention: `devnote/<devnote-slug>` where slug matches the
 directory name that will be created under `devnotes/` — e.g.
-`devstudio/2026-garenne-pH-sensor`.
+`devnote/2026-garenne-pH-sensor`.
 
 ```bash
-git checkout -b devstudio/<devnote-slug>
+git checkout -b devnote/<devnote-slug>
 ```
 
 Never reuse an existing branch — if one already exists for this slug, stop and
-ask the TA whether to delete and recreate, or work from the existing branch.
+ask the user whether to delete and recreate, or work from the existing branch.
 
 ## Step 3 — copy the DevNote directory
 
-Copy the complete directory structure produced by `devstudio-log-to-devnote-m`
-into `devnotes/<devnote-slug>/`:
+Copy the complete DevNote directory into `devnotes/<devnote-slug>/`:
 
 ```bash
 cp -r /path/to/produced-devnote/ \
@@ -67,8 +69,8 @@ cp -r /path/to/produced-devnote/ \
 Verify the expected structure is present before committing:
 ```bash
 ls ~/src/nucleus-eng/nucleus-devnote-archive-1/devnotes/<devnote-slug>/
-# Expected: main.md, curvenote.yml, base.yml, environment.yml,
-#           experiments/, figures/, dna/ (if applicable)
+# Expected: main.md, curvenote.yml, and whichever of experiments/,
+#           figures/, dna/ and general/ the DevNote uses
 ```
 
 Flag and stop if `main.md` or `curvenote.yml` are missing — these are the
@@ -81,25 +83,25 @@ cd ~/src/nucleus-eng/nucleus-devnote-archive-1
 git add devnotes/<devnote-slug>/
 git commit -m "Add DevNote: <title> (<devnote-slug>)
 
-Produced by devstudio-log-to-devnote-m from DevNote(G) draft.
+Source: <the log, document or draft it was written from>
 REVIEW items remaining: <count> (see main.md for details).
-TA: <qc-name>"
+Reviewer: <name>"
 ```
 
-List the REVIEW item count in the commit message so the reviewing TA knows
+List the REVIEW item count in the commit message so the reviewer knows
 at a glance whether this is clean or needs attention before merging.
 
 ## Step 5 — push and open a draft PR
 
 ```bash
-git push origin devstudio/<devnote-slug>
+git push origin devnote/<devnote-slug>
 gh pr create \
   --repo nucleus-eng/nucleus-devnote-archive-1 \
   --base main \
-  --head devstudio/<devnote-slug> \
+  --head devnote/<devnote-slug> \
   --title "DevNote: <title>" \
   --body "$(cat << 'EOF'
-## DevNote submission — DevStudio pipeline
+## DevNote submission
 
 **Slug**: <devnote-slug>
 **Author(s)**: <author names from curvenote.yml>
@@ -111,7 +113,7 @@ gh pr create \
 ### Asset chain status
 <list any figures with asset_chain_complete: false from manifest>
 
-### Checklist for TA before merging
+### Checklist for the reviewer before merging
 - [ ] All REVIEW flags resolved in main.md and curvenote.yml
 - [ ] Corresponding author email and ORCID present in curvenote.yml
 - [ ] Keywords added (currently commented out — generate from content)
@@ -125,7 +127,7 @@ EOF
 ```
 
 Always open as a **draft PR** — never open as ready-for-review, and never merge.
-The TA decides when it's ready to merge.
+The reviewer decides when it's ready to merge.
 
 ## Step 6 — run venue checks (optional but recommended)
 
@@ -135,22 +137,18 @@ cd ~/src/nucleus-eng/nucleus-devnote-archive-1/devnotes/<devnote-slug>
 curvenote check bnext-devnotes
 ```
 
-Paste the check output into the PR description as a comment. Known non-blocking
-warnings (per `submit.md`):
-- `tabSet unhandled JATS conversion` — safe to ignore
-- Link 403 errors from NEB, Greiner — safe to ignore
-- `abstract missing from typst export` — only needed if PDF output is required
+Paste the check output into the PR as a comment. The messages known to be
+harmless are listed in
+[`migrate-devnote/references/verify-submit.md`](../migrate-devnote/references/verify-submit.md)
+§ 7. Link 403 errors from NEB and Greiner are harmless too.
 
-If `curvenote` isn't available, note this in the PR description so the TA knows
+If `curvenote` isn't available, note this in the PR description so the reviewer knows
 to run it manually before merging.
 
 ## What this skill does not do
 
-- Does not merge the PR — always a human TA action
+- Does not merge the PR — always a human action
 - Does not push to `main` directly — branch + draft PR only
 - Does not run the GitHub Action — fires automatically on merge to `main`
 - Does not generate keywords — still flagged as REVIEW in `curvenote.yml`
-- Does not handle the `devnotes.nucleus.engineering` migration — base.yml URLs
-  remain as-is until that migration is confirmed complete
-- Not yet validated against a real submission — first real test will be the
-  pH sensor DevNote once the full G→M→submit pipeline runs end-to-end
+- Does not decide the license. CC-BY-4.0 is the default; CERN-OHL-P is a person's decision

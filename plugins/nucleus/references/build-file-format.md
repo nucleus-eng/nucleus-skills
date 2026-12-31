@@ -4,7 +4,7 @@ A build file is the experimentalist's record of what was set up: one `.xlsx`
 per experiment, **one sheet per condition**. It is the authoritative source for
 both the platemap and the composition table, and the only source for either.
 
-This file owns the format and the parse. `devstudio-build-to-assets` and
+This file owns the format and the parse. `build-platemap` and
 `devstudio-build-to-composition` both read build files and both point here
 rather than restating the rules — they were written as two copies that
 immediately disagreed about which columns were required.

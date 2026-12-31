@@ -3,8 +3,8 @@ name: devstudio-log-to-devnote-m
 description: Convert a human-selected set of one or more DevStudio Log folders (each holding a Log Google Doc, and where present a platemap, analysis notebooks, and raw instrument data) into a single draft DevNote as MyST markdown, writing main.md and curvenote.yml directly. Follows Nucleus DevNote structure, synthesizes across the set when it spans a continuous narrative, keeps fidelity to source content, and raises every uncertain or missing item as a MyST admonition. Use when a human selects the specific folder(s) they have deemed ready to draft into a DevNote. This is a staging-namespace (devstudio-) skill — see "Provenance" below before treating it as canonical.
 invokes:
   - devstudio-read-from-google-drive   # steps 2, 3, 5: folder search, pandoc download, notebook inspection
-  - devstudio-verify-dna-constructs    # step 7: construct identity check before naming in draft
-  - devstudio-author-myst-content      # step 1: complete-vs-stub signals; steps 5.5-5.6: fence depth, tab-sets, captions
+  - verify-dna-constructs              # step 7: construct identity check before naming in draft
+  - author-myst-content                # step 1: complete-vs-stub signals; steps 5.5-5.6: fence depth, tab-sets, captions
 ---
 
 # devstudio-log-to-devnote-m
@@ -58,10 +58,10 @@ added; older manifests without them are treated as `asset_chain_complete: false`
 
 ## Step 1 — check for stub signals before drafting anything
 
-> **INVOKE** `devstudio-author-myst-content` — read complete-vs-stub signals before treating the selected set as ready
+> **INVOKE** `author-myst-content` — read complete-vs-stub signals before treating the selected set as ready
 
 Before treating the *selected set* as ready, check each folder against
-`devstudio-author-myst-content`'s complete-vs-stub signals: an empty analysis, a
+`author-myst-content`'s complete-vs-stub signals: an empty analysis, a
 notebook that was never run, explicit TODO markers in the log. **A live example from
 this pipeline's own testing**: the folder used to validate `devstudio-read-from-google-
 drive` contained a log stating "Did not get to the analysis... TODO: actually run the
@@ -154,7 +154,7 @@ Fields and their sources:
 ```
 title        from the source Specification table's Title row only
 date         from the source, formatted YYYY-MM-DD
-license      content CC-BY-4.0, code CERN-OHL-P-2.0
+license      content CC-BY-4.0, code MIT
 authors      one entry per row of the source Authors table
 affiliations one entry per distinct institution
 ```
@@ -428,7 +428,7 @@ The manifest is not DevNote content. It is not listed in `curvenote.yml`'s
 
 ## Step 5.5 — emit the MyST figure block
 
-> **INVOKE** `devstudio-author-myst-content` — caption number stripping, tab-sets, `:sync:` keys and fence depth are owned there, not here
+> **INVOKE** `author-myst-content` — caption number stripping, tab-sets, `:sync:` keys and fence depth are owned there, not here
 
 Write one MyST figure block per selected figure, at the position in `main.md`
 the figure's prose belongs to. Route by the pattern Step 5 already recorded
@@ -595,7 +595,7 @@ These override all other instructions:
   | Name | Sequence | Purpose |
   ```
   Link to the `.gb` file or GitHub URL in the Name column where available (confirmed by
-  `devstudio-verify-dna-constructs`). If no constructs are present in the experiment,
+  `verify-dna-constructs`). If no constructs are present in the experiment,
   omit this table — do not produce an empty one.
 
   **Reaction composition tables** — sourced from the build file only:
@@ -608,7 +608,7 @@ These override all other instructions:
   `<table>` for insertion into the `# Methods` section under the log's
   experiment heading. How that table presents — including the totals row,
   where the G stage diverges deliberately from the MyST rule in
-  `devstudio-author-myst-content` — is stated once in
+  `author-myst-content` — is stated once in
   `devstudio-build-to-composition`. Follow it there; do not re-decide it here.
   Emit a note:
   ```
@@ -661,7 +661,7 @@ These override all other instructions:
 
 ## Step 7 — construct verification
 
-> **INVOKE** `devstudio-verify-dna-constructs` — verify construct↔file identity before any construct name lands in a composition table row
+> **INVOKE** `verify-dna-constructs` — verify construct↔file identity before any construct name lands in a composition table row
 
 If the draft names a specific DNA construct in a composition-table row, run this check
 before finalizing — don't let an unverified construct↔file identity claim land in a
@@ -671,7 +671,7 @@ draft, even a draft still pending human review.
 
 Write `main.md` as plain MyST markdown. Use no HTML wrapping and no inline
 color. A REVIEW item is a MyST admonition at the point in the document it
-concerns, following `devstudio-author-myst-content`'s fence-depth rules. To
+concerns, following `author-myst-content`'s fence-depth rules. To
 resolve one once answered, wrap it in an HTML comment, `<!-- ... -->`, rather
 than deleting it. This keeps the reasoning in the file. It is also the signal
 a later gap-extraction pass reads to know the item is closed.
@@ -739,7 +739,7 @@ project:
   open_access: true
   license:
     content: CC-BY-4.0
-    code: CERN-OHL-P-2.0
+    code: MIT
   exports:
     - format: meca
   toc:
@@ -787,7 +787,7 @@ build fails with ENOENT.
 - [ ] Check the frontmatter and composition content is complete enough to reproduce
       the experiment.
 - [ ] Confirm the licence. `curvenote.yml` defaults to content `CC-BY-4.0` and
-      code `CERN-OHL-P-2.0` without flagging, which is a safe default and not
+      code `MIT` without flagging, which is a safe default and not
       a decision — a human still has to make the decision. `ingest` asks for the
       same confirmation. Dropping it from this checklist meant nobody ever saw the
       licence question.

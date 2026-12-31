@@ -11,7 +11,7 @@ One job: read a build file and produce a merged composition table.
 
 The composition-table schema — the six columns, `—` for missing values, and the rule
 that a column is never dropped to make a source table fit — is owned by
-`devstudio-author-myst-content`. This skill produces that schema with the per-condition
+`author-myst-content`. This skill produces that schema with the per-condition
 volume columns appended:
 
 ```
@@ -22,7 +22,7 @@ Each condition (sheet) in the build file becomes one volume column, headed by th
 sheet name with ` [µL]` appended.
 
 **One deliberate divergence, and what it tracks:** the totals row is rendered bold
-at the G stage, where `devstudio-author-myst-content` specifies plain text. That rule
+at the G stage, where `author-myst-content` specifies plain text. That rule
 governs the MyST table in DevNote(M); the G stage is a Google Doc table, where bold is
 how a totals row reads as a totals row. `devstudio-devnote-g-to-devnote-m` drops the
 bold on conversion. If it stops doing so, this divergence is the thing to remove —

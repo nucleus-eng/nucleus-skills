@@ -28,7 +28,7 @@ Log folders (Google Drive, sf-node)
         │
         ▼
 ┌───────────────────────────────────┐
-│  devstudio-submit-to-github       │  opens: branch + draft PR against
+│  submit-devnote                   │  opens: branch + draft PR against
 │                                   │  nucleus-devnote-archive-1
 └───────────────────────────────────┘
         │  draft.yml posts a Curvenote preview link to the PR
@@ -68,8 +68,8 @@ These skills are invoked by others but do not themselves invoke pipeline skills:
 
 - `devstudio-read-from-google-drive` — resolves Drive references, reads content or raw bytes
 - `devstudio-write-to-google-drive` — creates native Docs or raw files in Drive
-- `devstudio-author-myst-content` — MyST authoring conventions for DevNote(M) and Docs(M)
-- `devstudio-submit-to-github` — branch + draft PR against `nucleus-devnote-archive-1`
+- `author-myst-content` — MyST authoring conventions for DevNote(M) and Docs(M)
+- `submit-devnote` — branch + draft PR against `nucleus-devnote-archive-1`
 - `devstudio-devnote-g-to-devnote-m` — folds a reviewer's answers back into `main.md`
 - `devstudio-devnote-to-docs-g` — transforms DevNote(M) into a Docs(G) draft
 
@@ -78,12 +78,12 @@ These skills are invoked by others but do not themselves invoke pipeline skills:
 ```
 devstudio-log-to-devnote-m
   ├── devstudio-read-from-google-drive
-  ├── devstudio-verify-dna-constructs
+  ├── verify-dna-constructs
   │     └── devstudio-read-from-google-drive
-  └── devstudio-author-myst-content
+  └── author-myst-content
 
 devstudio-assemble-devnote-assets
-  └── devstudio-submit-to-github
+  └── submit-devnote
 
 devstudio-devnote-g-to-devnote-m
   (invokes nothing)
@@ -137,13 +137,13 @@ assembly.
 - Platemaps and raw instrument data downloaded to `experiments/<slug>/`
 - Toc entries in `curvenote.yml` uncommented after each successful download
 
-**Hands off** to `devstudio-submit-to-github` once the tree is full.
+**Hands off** to `submit-devnote` once the tree is full.
 
 ---
 
 ## Stage: GitHub submission
 
-**Skill**: `devstudio-submit-to-github`
+**Skill**: `submit-devnote`
 
 **Preconditions**:
 - The asset tree is full — the pull request opens after assets land, so that
@@ -152,7 +152,7 @@ assembly.
 - `nucleus-eng/nucleus-devnote-archive-1` cloned locally
 
 **Produces**:
-- Branch `devstudio/<devnote-slug>` in `nucleus-eng/nucleus-devnote-archive-1`
+- Branch `devnote/<devnote-slug>` in `nucleus-eng/nucleus-devnote-archive-1`
 - Draft PR with TA checklist
 - A Curvenote preview link, posted by `draft.yml`. That workflow's
   `on: pull_request` block names no `types:`, so a draft pull request fires

@@ -1,6 +1,6 @@
 ---
 name: build-platemap
-description: Draft, flatten, and check Nucleus platemaps for the CDK. Use when asked to make or review a plate map or plate layout, lay out wells for a plate reader or microscope run, convert an assembly or recipe table into per-well columns, or work out why a platemap will not merge with plate reader data. Produces a CSV or TSV plus a findings report, not a notebook or a BOM.
+description: Draft, flatten, and check Nucleus platemaps for the CDK. Use when asked to make or review a plate map or plate layout, lay out wells for a plate reader or microscope run, convert a build file (xlsx, one sheet per condition), assembly or recipe table into per-well columns, or work out why a platemap will not merge with plate reader data. Produces a CSV or TSV plus a findings report, not a notebook or a BOM.
 ---
 
 # Build a platemap
@@ -67,6 +67,13 @@ named sub-mix. Two skill-local reference files hold the rest:
 
 Ask for what is missing; do not invent it. Read a named protocol or DevNote
 instead of asking when one is supplied.
+
+**From a build file**, take one condition per sheet, with each component's
+final concentration, its per-reaction volume and the total reaction volume.
+[`references/build-file-format.md`](../../references/build-file-format.md)
+owns the format and the parse. A build file carries no replicate count and no
+wells, so ask for the replicates. When the layout is not decided yet, leave
+`Well` empty for the experimenter to fill in after plating.
 
 - **Is this platemap a plan or a record?** Ask this first, and ask it while
   *reading the source*, not when you get to laying out wells — by then the

@@ -60,6 +60,7 @@ read when the skill is actually invoked.
 | `ingest` | Raw collaborator material → draft DevNote |
 | `migrate` | Local Curvenote DevNote → MyST, verbatim |
 | `migrate-devnote` | Published DevNote → recovered, rebuilt, resubmitted |
+| `submit-devnote` | Finished DevNote directory → draft PR on the DevNote archive |
 | `build-boms` | BOM tables and the lab-ready protocol pipeline |
 | `lint-docs` | Vale, codespell, lychee, strict MyST build |
 | `migrate-content` | DevNote or Notion export → nucleus-docs page |
@@ -147,6 +148,7 @@ disagree with itself.
 | Raw material → draft DevNote | `ingest` |
 | Curvenote DevNote → MyST registry | `migrate` |
 | Published DevNote → CERN repo republish | `migrate-devnote` |
+| New DevNote → draft PR on the archive | `submit-devnote` |
 | DevNote or Notion export → nucleus-docs page | `migrate-content` |
 | BOM tables, protocol PDFs, generated artifacts | `build-boms` |
 | Vale, codespell, lychee, strict build | `lint-docs` |

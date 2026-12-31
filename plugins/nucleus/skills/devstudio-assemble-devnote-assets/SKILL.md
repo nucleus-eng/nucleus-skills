@@ -1,6 +1,6 @@
 ---
 name: devstudio-assemble-devnote-assets
-description: Download the supporting files a DevNote(M) needs to build. These are notebooks, platemaps, raw instrument data, and DNA construct files. They come from the DevStudio Shared Drive into the devnote directory. What belongs to each figure is resolved from main.md's own figure-provenance lines, or from the manifest.json cache beside it. Invoked once a human reviews the links in main.md, and it hands off to devstudio-submit-to-github, which opens the draft archive PR. This is a staging-namespace (devstudio-) skill — see "Provenance" below before treating it as canonical.
+description: Download the supporting files a DevNote(M) needs to build. These are notebooks, platemaps, raw instrument data, and DNA construct files. They come from the DevStudio Shared Drive into the devnote directory. What belongs to each figure is resolved from main.md's own figure-provenance lines, or from the manifest.json cache beside it. Invoked once a human reviews the links in main.md, and it hands off to submit-devnote, which opens the draft archive PR. This is a staging-namespace (devstudio-) skill — see "Provenance" below before treating it as canonical.
 ---
 
 # devstudio-assemble-devnote-assets
@@ -8,8 +8,8 @@ description: Download the supporting files a DevNote(M) needs to build. These ar
 ## Provenance
 
 Staging skill in the `devstudio` namespace. Fills the gap between
-`devstudio-devnote-g-to-devnote-m` (which writes the MyST structure) and a future
-`devstudio-submit-to-github` skill (which opens the archive PR). This skill downloads
+`devstudio-log-to-devnote-m` (which writes the MyST structure) and
+`submit-devnote` (which opens the archive PR). This skill downloads
 the supporting files that make the devnote buildable locally and on curvenote.
 
 ## Ground truth and source hierarchy
@@ -190,16 +190,16 @@ and noted for future inclusion in `nucleus-eng/DNA`.
 ## What this skill does not do
 
 - Does not commit to GitHub — TA-mediated handoff only.
-- Does not run `devstudio-verify-dna-constructs` — flag it as a REVIEW item.
+- Does not run `verify-dna-constructs` — flag it as a REVIEW item.
 - Does not decide what belongs in a DevNote. `main.md`'s figure-provenance
   lines are the record of that, and this skill only fetches what they name.
 - Does not decide which notebooks are needed — downloads everything in `curvenote.yml`
   toc comments.
 
-## Hand off to `devstudio-submit-to-github`
+## Hand off to `submit-devnote`
 
 Once every asset named in `main.md` is in the tree, hand off to
-`devstudio-submit-to-github`. That skill opens the branch and opens its pull
+`submit-devnote`. That skill opens the branch and opens its pull
 request as a GitHub draft, against `main`.
 
 Opening the pull request is all that is needed for a preview. It triggers

@@ -157,7 +157,7 @@ The template gives the table shape. Two rules it depends on this skill to honour
   forward it as a comment on the row rather than dropping it:
   `<!-- TODO: LOCUS name in .gbk is X, not Y — verify before publishing. -->`
 - Do not add a row because a construct name resembles a filename in
-  `nucleus-eng/DNA`. Name similarity is not identity. `devstudio-verify-dna-constructs`
+  `nucleus-eng/DNA`. Name similarity is not identity. `verify-dna-constructs`
   owns this distinction and the Nucleus-equivalent block to use instead.
 
 ### Figures
